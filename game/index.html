@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golden Archipelago — HD Golden-Hour Flight Simulator</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #1a0f2e; height: 100%; overflow: hidden; }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+          background: radial-gradient(120% 100% at 50% 0%, #3b1d5e 0%, #1a0f2e 70%); }
+  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; cursor: crosshair; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="cv" width="1280" height="720"></canvas></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
