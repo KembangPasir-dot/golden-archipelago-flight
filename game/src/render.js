@@ -621,6 +621,51 @@ function drawHUD(ctx, W, H, st, project) {
   ctx.restore();
 }
 
+// Ring Course gates: big glowing target rings standing in the sky.
+// The next ring burns gold, the ones after it glow cyan, cleared
+// rings fade green — a slalom line over the archipelago.
+function drawRings(ctx, W, H, st, project) {
+  if (!st.rings || !st.rings.length) return;
+  const sorted = [...st.rings].sort((a, b) =>
+    Math.hypot(b.x - st.plane.x, b.y - st.plane.y) - Math.hypot(a.x - st.plane.x, a.y - st.plane.y));
+  for (const ring of sorted) {
+    const q = project(ring.x, ring.y, ring.z);
+    if (!q) continue;
+    const R = Math.max(6, ring.r * q.s);
+    if (R < 5 || q.x < -R * 2 || q.x > W + R * 2) continue;
+    const isNext = ring === st.rings[st.ringIdx];
+    const col = ring.done ? '#37e08b' : isNext ? '#ffd23f' : '#35d3f4';
+    ctx.save();
+    ctx.globalAlpha = ring.done ? 0.35 : 1;
+    ctx.shadowColor = col;
+    ctx.shadowBlur = isNext ? 34 : 16;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = Math.max(3, R * 0.13);
+    ctx.beginPath(); ctx.arc(q.x, q.y, R, 0, TAU); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.lineWidth = Math.max(1.5, R * 0.045);
+    ctx.beginPath(); ctx.arc(q.x, q.y, R, 0, TAU); ctx.stroke();
+    // chevron studs around the rim, spinning slowly on the next ring
+    const spin = isNext ? st.time * 0.9 : 0;
+    ctx.fillStyle = col;
+    for (let i = 0; i < 8; i++) {
+      const a = spin + i * TAU / 8;
+      ctx.beginPath();
+      ctx.arc(q.x + Math.cos(a) * R, q.y + Math.sin(a) * R, Math.max(2, R * 0.07), 0, TAU);
+      ctx.fill();
+    }
+    if (isNext && R > 26) {
+      ctx.font = `900 ${Math.min(34, R * 0.42)}px system-ui`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 8;
+      ctx.fillText(String(st.ringIdx + 1), q.x, q.y - R - 14);
+    }
+    ctx.restore();
+  }
+}
+
 export function drawScene(ctx, W, H, st) {
   drawSky(ctx, W, H, st);
   const project = makeProjector(W, H, st.plane, st.camMode);
@@ -631,6 +676,7 @@ export function drawScene(ctx, W, H, st) {
   drawTargets(ctx, W, H, st, project);
   drawTornado(ctx, W, H, st, project);
   drawClouds(ctx, W, H, st, project);
+  drawRings(ctx, W, H, st, project);
   drawProjectiles(ctx, W, H, st, project);
   // Aircraft shadow on the ground/water
   if (st.camMode !== 'cockpit') {

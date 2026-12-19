@@ -41,6 +41,7 @@ function freshState() {
     aircraft: AIRCRAFT[ui.planeIdx], hull: 100, hullMax: 100, score: 0,
     cratesLeft: 8, missilesLeft: 8, crates: [], missiles: [], enemyMissiles: [],
     explosions: [], particles: [], objective: null, sortieName: '', stageLabel: '', progressLabel: '',
+    rings: [], ringIdx: 0,
     tornado: { x: 2600, y: -2600, active: false, vx: 4, vy: 3 },
     tornadoNear: false, turbulence: 0, stall: false, samInbound: false,
     message: '', messageUntil: 0, dropPredictor: null, paused: false,
@@ -86,6 +87,77 @@ function startFlight(sortieIdx) {
   say(sortie ? 'Good hunting, pilot!' : 'Free flight — Esc for menu', 3.4);
 }
 function say(msg, secs = 3) { st.message = msg; st.messageUntil = st.time + secs; }
+
+// Ring Course: a bonus slalom mode beside the campaign — twelve
+// glowing target rings strung over the islands. The campaign's
+// aid-drop / rescue / strike sorties stay the heart of the game;
+// this is the pure-flying time trial.
+function startRingCourse() {
+  startFlight(null);
+  mission.ringCourse = true;
+  mission.ringTimer = 0;
+  const home = mission.home;
+  st.sortieName = 'Ring Course — 12 Gates';
+  st.stageLabel = 'Thread every glowing ring in order';
+  st.rings = [];
+  let x = st.plane.x, y = st.plane.y, heading = st.plane.heading;
+  for (let i = 0; i < 12; i++) {
+    heading += [0, 0.42, -0.55, 0.3, -0.38, 0.62, -0.3, 0.45, -0.6, 0.35, -0.25, 0.15][i];
+    const leg = 780 + (i % 3) * 160;
+    x += Math.sin(heading) * leg;
+    y += Math.cos(heading) * leg;
+    st.rings.push({
+      x, y, z: 215 + Math.sin(i * 1.7) * 85,
+      r: 58 - Math.min(18, i * 1.6), done: false,
+    });
+  }
+  st.ringIdx = 0;
+  setObjective(st.rings[0], 'Ring 1 of 12');
+  st.progressLabel = 'RING 1/12 · thread the gold ring';
+  say('Ring Course — thread the gold ring!', 3.6);
+}
+
+function updateRings(dt) {
+  if (!mission || !mission.ringCourse || mission.finished) return;
+  mission.ringTimer += dt;
+  const ring = st.rings[st.ringIdx];
+  if (!ring) return;
+  const p = st.plane;
+  const d = Math.hypot(p.x - ring.x, p.y - ring.y, (p.z - ring.z) * 1.15);
+  if (d < ring.r) {
+    ring.done = true;
+    st.ringIdx++;
+    const centred = d < ring.r * 0.38;
+    addScore(centred ? 220 : 140, centred ? 'Dead centre! ★' : 'Ring cleared!');
+    sfx.good();
+    for (let i = 0; i < 26; i++) {
+      const a = i / 26 * Math.PI * 2;
+      st.particles.push({
+        x: ring.x + Math.cos(a) * ring.r * 0.7, y: ring.y, z: ring.z + Math.sin(a) * ring.r * 0.7,
+        vx: Math.cos(a) * 26, vy: 6, vz: Math.sin(a) * 26, life: 0.9,
+      });
+    }
+    if (st.ringIdx >= st.rings.length) {
+      const secs = Math.round(mission.ringTimer);
+      addScore(Math.max(0, 900 - secs * 3), `Course complete in ${secs}s!`);
+      st.objective = null;
+      st.progressLabel = `RING COURSE COMPLETE · ${secs}s`;
+      mission.finished = true;
+      career.score += st.score; saveCareer();
+      ui.end = {
+        win: true, grade: secs < 150 ? 'S' : secs < 210 ? 'A' : 'B',
+        title: 'Ring Course — 12 Gates',
+        lines: [`All 12 rings threaded in ${secs} seconds`,
+                `Score ${st.score.toLocaleString()}`,
+                'Campaign sorties await, pilot!'],
+      };
+      ui.screen = 'end';
+      return;
+    }
+    setObjective(st.rings[st.ringIdx], `Ring ${st.ringIdx + 1} of 12`);
+    st.progressLabel = `RING ${st.ringIdx + 1}/12 · ${Math.round(mission.ringTimer)}s`;
+  }
+}
 
 function setupStage() {
   const stage = mission.stages[mission.stageIdx];
@@ -285,6 +357,7 @@ function update(dt) {
   updateStores(dt);
   updateSams(dt);
   updateMission(dt);
+  updateRings(dt);
   updateFx(dt);
   // Drop predictor: simulate the crate arc
   st.dropPredictor = null;
@@ -566,6 +639,19 @@ function demoFlight(dt) {
 // ---- screenshot scenes ---------------------------------------------------
 function setupShot(kind) {
   if (kind === 'title') { ui.screen = 'title'; st.time = 14; demoFlight(0); return; }
+  if (kind === 'ring') {
+    startRingCourse();
+    const p = st.plane;
+    const ring = st.rings[0];
+    // Chase view, lined up on the gold ring with the next gates beyond.
+    p.x = ring.x - Math.sin(0.12) * 430; p.y = ring.y - Math.cos(0.12) * 430;
+    p.z = ring.z - 52; p.heading = 0.12; p.speed = 64; p.roll = -0.14; p.pitch = 0.04;
+    st.camMode = 'chase';
+    st.score = 1980;
+    say('Ring 1 ahead — thread the gold ring!', 99);
+    st.time = 20;
+    return;
+  }
   startFlight(kind === 'storm' ? 7 : kind === 'strike' ? 2 : 0);
   const p = st.plane;
   if (kind === 'play') {
@@ -657,6 +743,7 @@ function handleAction(action) {
     return;
   }
   if (action === 'fly') startFlight(ui.sortieIdx);
+  else if (action === 'ring') startRingCourse();
   else if (action === 'free') startFlight(null);
   else if (action === 'planes') ui.screen = 'planes';
   else if (action === 'garage') ui.screen = 'garage';

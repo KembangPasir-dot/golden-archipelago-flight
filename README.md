@@ -1,4 +1,4 @@
-# Golden Archipelago — 12 Sorties, 18 Stages, 4 Aircraft, 18 Refits, 20 Feats
+# Golden Archipelago — 12 Sorties, 18 Stages, 4 Aircraft, 18 Refits, 20 Feats, 12-Gate Ring Course
 
 [![make.fun](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/c/best-flight-game-20261219-1200)
 [![rank](https://make.fun/badge/best-flight-game-20261219-1200/KembangPasir-dot/golden-archipelago-flight/rank.svg)](https://make.fun/c/best-flight-game-20261219-1200)
@@ -22,6 +22,9 @@ mountains, runways, lighthouses and boat traffic under a setting sun. Entry for
 - **4 aircraft** (bush seaplane, twin hauler, strike jet, golden flagship),
   **18 refits** (fit up to 4), **20 pilot feats**, a persistent pilot career,
   and a free-flight mode.
+- **Ring Course** bonus mode: a 12-gate slalom of glowing target rings over
+  the islands — thread the gold ring, chase the clock, dead-centre passes
+  pay double. A pure-flying time trial beside the campaign.
 - Chase and cockpit cameras with lit instruments, compass tape, speed/altitude
   tapes, objective marker, minimap with tornado tracking, SAM warnings.
 - Original generated audio (engine, wind, chimes, booms) — no samples, no network.

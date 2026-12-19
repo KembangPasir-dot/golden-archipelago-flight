@@ -36,9 +36,11 @@ export function drawTitle(ctx, W, H, ui, buttons) {
   ctx.fillStyle = tg; ctx.fillText('ARCHIPELAGO', 44, 208);
   ctx.fillStyle = '#eaf2fb'; ctx.font = 'bold 22px system-ui';
   ctx.fillText('12 Sorties · 18 Stages · 4 Aircraft · 18 Refits · 20 Feats', 46, 250);
+  ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 18px system-ui';
+  ctx.fillText('+ 12-Gate Ring Course time trial', 46, 276);
   ctx.font = '17px system-ui'; ctx.fillStyle = '#cfe2f5';
-  ctx.fillText('Drop food aid, rescue stranded crews, break enemy bases —', 46, 282);
-  ctx.fillText('through crosswinds, monsoon rain and tornadoes.', 46, 306);
+  ctx.fillText('Drop food aid, rescue stranded crews, break enemy bases —', 46, 302);
+  ctx.fillText('through crosswinds, monsoon rain and tornadoes.', 46, 324);
   // Career strip
   panel(ctx, 44, 330, 470, 86);
   ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 16px system-ui';
@@ -77,11 +79,12 @@ export function drawTitle(ctx, W, H, ui, buttons) {
   ctx.fillStyle = '#7ee8fa'; ctx.font = 'bold 14.5px system-ui';
   ctx.fillText(`${s.island} · Weather: ${WEATHERS[s.weather].label} · ${s.stages.length} stages`, W - 458, 592);
   // Bottom buttons
-  button(ctx, buttons, 44, H - 92, 250, 58, '▶  FLY SORTIE', 'fly', true);
-  button(ctx, buttons, 308, H - 92, 210, 58, 'FREE FLIGHT', 'free');
-  button(ctx, buttons, 532, H - 92, 190, 58, 'AIRCRAFT', 'planes');
-  button(ctx, buttons, 736, H - 92, 230, 58, 'REFITS & FEATS', 'garage');
-  button(ctx, buttons, 980, H - 92, 150, 58, 'HELP', 'help');
+  button(ctx, buttons, 44, H - 92, 230, 58, '▶  FLY SORTIE', 'fly', true);
+  button(ctx, buttons, 288, H - 92, 205, 58, '◎ RING COURSE', 'ring');
+  button(ctx, buttons, 507, H - 92, 185, 58, 'FREE FLIGHT', 'free');
+  button(ctx, buttons, 706, H - 92, 165, 58, 'AIRCRAFT', 'planes');
+  button(ctx, buttons, 885, H - 92, 215, 58, 'REFITS & FEATS', 'garage');
+  button(ctx, buttons, 1114, H - 92, 122, 58, 'HELP', 'help');
   ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = '13px system-ui';
   ctx.fillText('Enter = fly · ↑↓ choose sortie · C = cockpit/chase in flight', 46, H - 14);
 }
